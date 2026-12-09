@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSI «AirPods для Windows» (собирается wixl из msitools; русские строки вписывает build_msi.py после сборки,
+  потому что wixl не умеет кириллицу в этих полях).
+  Установка для текущего пользователя, без прав администратора: %LOCALAPPDATA%\ConnectAirPods.
+  В MSI нет готовой программы: помощник AirPodsSetup.exe собирает ConnectAirPods.exe компилятором C# из .NET Framework
+  прямо на компьютере (как установщик PowerShell), закрывает старую версию и запускает новую.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="AirPods for Windows" Language="1049" Codepage="1251" Version="__MSI_VERSION__"
+           Manufacturer="AirPods for Windows" UpgradeCode="6B1C9A3E-2F4D-4C7A-9E51-8D2A0B7C4F10">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" SummaryCodepage="1251"
+             Description="AirPods for Windows __VERSION__" Comments="Battery, volume and one-click connection for AirPods" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="__DOWNGRADE__" />
+    <Media Id="1" Cabinet="app.cab" EmbedCab="yes" />
+
+    <Icon Id="AirPods.ico" SourceFile="stage/AirPods.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AirPods.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPCOMMENTS" Value="__ARPCOMMENTS__" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="ConnectAirPods">
+          <Component Id="AppFolder" Guid="2C6E8A41-7B3D-4F59-A1C2-5E7D9B0F3A64">
+            <RegistryValue Root="HKCU" Key="Software\ConnectAirPods\Installer" Name="Folder" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+            <RemoveFolder Id="RemoveAppFolder" On="uninstall" />
+          </Component>
+          <Directory Id="SETUPDIR" Name="setup">
+            <Component Id="SetupFiles" Guid="5D2E7F10-3A4B-4C5D-8E9F-0A1B2C3D4E5F">
+              <File Id="HelperFile" Name="AirPodsSetup.exe" Source="stage/AirPodsSetup.exe" />
+              <File Id="SourceFile" Name="ConnectAirPods.cs" Source="stage/ConnectAirPods.cs" />
+              <File Id="IconFile" Name="AirPods.ico" Source="stage/AirPods.ico" />
+              <RegistryValue Root="HKCU" Key="Software\ConnectAirPods\Installer" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes" />
+              <RemoveFolder Id="RemoveSetupFolder" On="uninstall" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartShortcut" Guid="7A3C2E1F-4B5D-4E6F-9A0B-1C2D3E4F5A6B">
+          <Shortcut Id="StartMenuLnk" Name="AirPodsWin" Description="StartMenuDescription" Target="[INSTALLDIR]ConnectAirPods.exe"
+                    WorkingDirectory="INSTALLDIR" Icon="AirPods.ico" />
+          <RegistryValue Root="HKCU" Key="Software\ConnectAirPods\Installer" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DesktopShortcut" Guid="9C5E4A3B-6D7F-4A8B-9C0D-3E4F5A6B7C8D">
+          <Shortcut Id="DesktopLnk" Name="ConnectPods" Description="DesktopDescription" Target="[INSTALLDIR]ConnectAirPods.exe"
+                    Arguments="/connect" WorkingDirectory="INSTALLDIR" Icon="AirPods.ico" />
+          <RegistryValue Root="HKCU" Key="Software\ConnectAirPods\Installer" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="All" Level="1">
+      <ComponentRef Id="AppFolder" />
+      <ComponentRef Id="SetupFiles" />
+      <ComponentRef Id="StartShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- собрать программу (после копирования файлов), убрать её следы при удалении, запустить после установки -->
+    <CustomAction Id="BuildApp" FileKey="HelperFile" ExeCommand="/build /ui:[UILevel]" Execute="deferred" Impersonate="yes" Return="check" />
+    <CustomAction Id="CleanupApp" FileKey="HelperFile" ExeCommand="/uninstall /ui:[UILevel]" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="LaunchApp" FileKey="HelperFile" ExeCommand="/launch" Execute="immediate" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="BuildApp" After="InstallFiles">NOT (REMOVE~="ALL")</Custom>
+      <Custom Action="CleanupApp" After="RemoveShortcuts">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+      <Custom Action="LaunchApp" After="InstallFinalize">NOT (REMOVE~="ALL")</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

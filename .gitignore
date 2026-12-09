@@ -1,0 +1,5 @@
+out/
+msi/stage/
+*.exe
+*.pdb
+__pycache__/
