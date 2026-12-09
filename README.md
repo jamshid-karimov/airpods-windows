@@ -2,6 +2,12 @@
 
 Значок в трее для AirPods на Windows 10 и 11: заряд наушников и футляра, громкость с памятью, подключение к ПК одной клавишей, что сейчас играет, пауза, когда вынули наушник. Работает без драйверов и без прав администратора.
 
+<p align="center">
+  <a href="https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.msi"><img src="docs/download-windows.svg" alt="Скачать для Windows: AirPods-Setup-4.7.msi" width="360"></a>
+  <br>
+  <sub>Windows 10 и 11 · версия 4.7 · <a href="https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.ps1">установщик PowerShell</a> · <a href="CHANGELOG.md">что нового</a></sub>
+</p>
+
 ![Панель программы: подключены, пауза после того как вынули наушник, звук на колонках](docs/panel.png)
 
 *English summary — [below](#english).*
@@ -22,11 +28,9 @@
 
 ## Установка
 
-Скачайте установщик из папки [`dist`](dist):
+**MSI** — кнопка «Скачать для Windows» в начале страницы ([`AirPods-Setup-4.7.msi`](https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.msi)). Откройте скачанный файл двойным щелчком. Файл не подписан, поэтому Windows может показать «Windows защитил ваш компьютер» → «Подробнее» → «Выполнить в любом случае».
 
-**MSI** — [`AirPods-Setup-4.7.msi`](dist/AirPods-Setup-4.7.msi). Откройте двойным щелчком. Файл не подписан, поэтому Windows может показать «Windows защитил ваш компьютер» → «Подробнее» → «Выполнить в любом случае».
-
-**PowerShell** — [`AirPods-Setup-4.7.ps1`](dist/AirPods-Setup-4.7.ps1). В папке с файлом:
+**PowerShell** — [`AirPods-Setup-4.7.ps1`](https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.ps1). В папке с файлом:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\AirPods-Setup-4.7.ps1 -Install
@@ -107,7 +111,7 @@ AirPods и Beats — товарные знаки Apple Inc. Проект не с
 
 A tray app for AirPods on Windows 10/11: battery for each bud and the case, per-device volume memory, one-key connect/disconnect (Ctrl+Alt+A), now playing with seek, auto-pause when a bud is removed and switching to PC speakers when both are taken off. No drivers, no admin rights, no network. The UI is in Russian.
 
-Install from [`dist`](dist) (`.msi` or `.ps1 -Install`). The installers contain no binaries: the app is compiled on your PC by the C# compiler that ships with .NET Framework 4, so what runs is exactly [`src/ConnectAirPods.cs`](src/ConnectAirPods.cs).
+**[Download for Windows (.msi)](https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.msi)** or use the [PowerShell installer](https://github.com/jamshid-karimov/airpods-windows/raw/main/dist/AirPods-Setup-4.7.ps1) with `-Install`. The installers contain no binaries: the app is compiled on your PC by the C# compiler that ships with .NET Framework 4, so what runs is exactly [`src/ConnectAirPods.cs`](src/ConnectAirPods.cs).
 
 Not supported: noise control modes and other settings that need Apple's private channel — Windows blocks it for normal apps without a custom unsigned driver. Battery comes from public BLE advertisements in 10% steps.
 
